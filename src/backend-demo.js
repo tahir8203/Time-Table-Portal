@@ -1,9 +1,11 @@
 /* Practice data layer: the same interface as backend-firebase.js, kept in this
    browser only. It is used when Firebase is not configured, and on a developer's
    machine with ?demo=1 so every screen can be tried without touching real data.
-   Practice sign-ins:  Google button → the school account;  username "admin", password "practice1". */
+   Practice sign-ins:  main admin "head",  admin "admin";  the password of both is "practice1". */
 const STORE_KEY = "timetable-practice-v2";
+/* The account the practice timetables belong to. */
 const OWNER = { uid: "practice-owner", email: "school@example.org", login: "school@example.org", name: "School account (practice)", photo: "", usesPassword: false };
+const HEAD = { uid: "practice-head", login: "head", password: "practice1", name: "Practice main admin" };
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function now() { return new Date().toISOString(); }
@@ -17,7 +19,7 @@ export function createDemoBackend({ seedState, seedLibrary = null, persist = tru
 
   function load() {
     if (persist) {
-      try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (saved && saved.timetables) { data = saved; return; } } catch { /* start fresh */ }
+      try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (saved && saved.timetables) { data = saved; withMainAdmin(); return; } } catch { /* start fresh */ }
     }
     data = { config: null, access: { adminUids: ["practice-admin"], admins: { "practice-admin": { login: "admin", name: "Practice admin", addedAt: Date.now() } } }, timetables: {}, versions: {}, logins: { admin: { uid: "practice-admin", password: "practice1", name: "Practice admin" } } };
     const add = (record, id) => {
@@ -26,6 +28,7 @@ export function createDemoBackend({ seedState, seedLibrary = null, persist = tru
       data.versions[key] = [{ id: newId("v"), state: clone(record.state), versionNumber: data.timetables[key].versionCount, reason: "Created", ownerUid: OWNER.uid, createdAt: data.timetables[key].updatedAt }];
       return key;
     };
+    withMainAdmin();
     if (Array.isArray(seedLibrary) && seedLibrary.length) {
       seedLibrary.forEach((entry) => { const { id, createTime, updateTime, ...rest } = entry; add(rest, id); });
     } else if (seedState) {
@@ -33,6 +36,17 @@ export function createDemoBackend({ seedState, seedLibrary = null, persist = tru
       add({ name: `${school} — ${seedState.meta?.wef || "timetable"}`, school, effectiveFrom: seedState.meta?.wef || "", state: seedState });
     }
     save();
+  }
+  /* Every practice copy has a main admin login, also one saved before there was such a login. */
+  function withMainAdmin() {
+    data.logins = data.logins || {};
+    data.access = data.access || { adminUids: [], admins: {} };
+    if ((data.access.ownerUids || []).length) return;
+    if (!data.logins[HEAD.login]) data.logins[HEAD.login] = { uid: HEAD.uid, password: HEAD.password, name: HEAD.name };
+    const uid = data.logins[HEAD.login].uid;
+    data.access.ownerUids = [uid];
+    data.access.adminUids = Array.from(new Set([...(data.access.adminUids || []), uid]));
+    data.access.admins = { ...(data.access.admins || {}), [uid]: { uid, login: HEAD.login, name: data.logins[HEAD.login].name, addedAt: Date.now() } };
   }
   function save() {
     if (!persist) return;
@@ -44,9 +58,10 @@ export function createDemoBackend({ seedState, seedLibrary = null, persist = tru
     listeners.add(run); run();
     return () => listeners.delete(run);
   }
-  function isAdmin() { return !!user && (user.uid === OWNER.uid || (data.access.adminUids || []).includes(user.uid)); }
+  function isOwner() { return !!user && (user.uid === OWNER.uid || (data.access.ownerUids || []).includes(user.uid)); }
+  function isAdmin() { return isOwner() || (!!user && (data.access.adminUids || []).includes(user.uid)); }
   function requireAdmin() { if (!isAdmin()) { const e = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; throw e; } }
-  function requireOwner() { if (!user || user.uid !== OWNER.uid) { const e = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; throw e; } }
+  function requireOwner() { if (!isOwner()) { const e = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; throw e; } }
   function canRead(id) { return isAdmin() || ((data.config?.publicIds || []).includes(id)); }
   function listAll() {
     return Object.keys(data.timetables).map((id) => ({ id, ...clone(data.timetables[id]) })).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
@@ -65,7 +80,6 @@ export function createDemoBackend({ seedState, seedLibrary = null, persist = tru
     ensureConfig(make) { if (!data.config) { data.config = { ...make(listAll()), updatedAt: now() }; save(); } },
 
     onAuth(callback) { authListeners.add(callback); setTimeout(() => callback(user ? { ...user } : null), 0); return () => authListeners.delete(callback); },
-    async signInGoogle() { setUser({ ...OWNER }); remember(); },
     async signInPassword(login, password) {
       const key = String(login || "").trim().toLowerCase();
       const found = data.logins[key];

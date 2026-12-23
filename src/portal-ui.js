@@ -265,18 +265,24 @@ export function accessView(ctx) {
     return `${head}<div class="card"><h2>Your login</h2><div class="body people">
       <div class="person"><span class="avatar">${esc((ctx.user?.name || "A").slice(0, 1).toUpperCase())}</span><div><b>${esc(ctx.user?.name || "")}</b><small>${esc(ctx.user?.login || ctx.user?.email || "")} · Administrator</small></div>
       ${ctx.user?.usesPassword ? `<button class="btn" data-act="change-password">${icon("key")}Change password</button>` : ""}</div>
-      <p class="muted small">Admin logins are added and removed by the school account (Google sign-in).</p></div></div>`;
+      <p class="muted small">Admin logins are added and removed by the main admin.</p></div></div>`;
   }
-  const admins = Object.keys(ctx.access?.admins || {}).map((uid) => ({ uid, ...ctx.access.admins[uid] })).filter((a) => (ctx.access.adminUids || []).includes(a.uid))
-    .sort((a, b) => String(a.name || a.login).localeCompare(String(b.name || b.login)));
+  const owners = ctx.access?.ownerUids || [];
+  const byName = (a, b) => String(a.name || a.login).localeCompare(String(b.name || b.login));
+  const known = Object.keys(ctx.access?.admins || {}).map((uid) => ({ uid, ...ctx.access.admins[uid] }));
+  const mains = known.filter((a) => owners.includes(a.uid)).sort(byName);
+  if (!mains.some((a) => a.uid === ctx.user?.uid)) mains.unshift({ uid: ctx.user?.uid, name: ctx.user?.name || "Main admin", login: ctx.user?.login || "" });
+  const mainRows = mains.map((a) => `<div class="person"><span class="avatar owner">${icon("shieldcheck")}</span>
+      <div><b>${esc(a.name || a.login)}</b><small>${a.login ? `Username <code>${esc(a.login)}</code> · ` : ""}adds and removes admin logins${a.uid === ctx.user?.uid ? " · you" : ""}</small></div>
+      ${a.uid === ctx.user?.uid && ctx.user?.usesPassword ? `<button class="btn sm" data-act="change-password">${icon("key")}Change password</button>` : ""}</div>`).join("");
+  const admins = known.filter((a) => (ctx.access.adminUids || []).includes(a.uid) && !owners.includes(a.uid)).sort(byName);
   const rows = admins.map((a) => `<div class="person"><span class="avatar">${esc(String(a.name || a.login || "?").slice(0, 1).toUpperCase())}</span>
       <div><b>${esc(a.name || a.login)}</b><small>Username <code>${esc(a.login)}</code>${a.addedAt ? ` · added ${esc(ago(a.addedAt))}` : ""}</small></div>
       <button class="btn sm danger" data-act="remove-admin" data-id="${esc(a.uid)}">${icon("trash")}Remove</button></div>`).join("");
   return `${head}
-    <div class="card"><h2>School account <span class="hint">full control</span></h2><div class="body people">
-      <div class="person"><span class="avatar owner">${icon("shieldcheck")}</span><div><b>${esc(ctx.user?.name || "School account")}</b><small>${esc(ctx.user?.email || "")} · signs in with Google · manages admin logins</small></div></div></div></div>
+    <div class="card"><h2>Main admin <span class="hint">full control</span></h2><div class="body people">${mainRows}</div></div>
     <div class="card"><h2>Admin logins <span class="hint">${admins.length} active</span><span class="spacer"></span><button class="btn pri sm" data-act="add-admin">${icon("plus")}Add admin login</button></h2>
-      <div class="body people">${rows || `<div class="empty small-empty">${icon("key")}<b>No admin logins yet</b><span>Add one so the timetable can be changed with a username and password — no Google sign-in needed.</span></div>`}</div>
+      <div class="body people">${rows || `<div class="empty small-empty">${icon("key")}<b>No admin logins yet</b><span>Add one so another person can change the timetable with a username and password of their own.</span></div>`}</div>
       <div class="body small muted" style="padding-top:0">An admin login can edit every timetable, record leave and cover, publish timetables and restore earlier versions. It cannot add or remove admin logins or delete a timetable for good. To change a forgotten password, remove the login and add it again with a new password.</div></div>`;
 }
 
@@ -289,15 +295,13 @@ export function loginDialog(ctx) {
       <label class="fld">Username<input type="text" id="loginName" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(ctx.login || "")}"></label>
       <label class="fld">Password<span class="pw"><input type="password" id="loginPassword" autocomplete="current-password"><button type="button" class="pw-eye" data-act="toggle-password" aria-label="Show password">${icon("eye")}</button></span></label>
       <button class="btn pri wide" data-act="login-password" ${ctx.busy ? "disabled" : ""}>${ctx.busy ? "Signing in…" : "Sign in"}</button>
-      <div class="or"><span>school account</span></div>
-      <button class="btn wide" data-act="login-google" ${ctx.busy ? "disabled" : ""}>${icon("google")}Continue with Google</button>
-      ${ctx.demo ? `<p class="small muted" style="margin:0">Practice copy: username <code>admin</code>, password <code>practice1</code>, or the Google button for the school account.</p>` : ""}`,
+      ${ctx.demo ? `<p class="small muted" style="margin:0">Practice copy: main admin <code>head</code>, admin <code>admin</code> — the password of both is <code>practice1</code>.</p>` : ""}`,
     foot: `<button class="btn ghost" onclick="closeDlg()">Close</button>`,
   };
 }
 
 export function accountDialog(ctx) {
-  const role = ctx.role === "owner" ? "School account · full control" : "Administrator";
+  const role = ctx.role === "owner" ? "Main admin · full control" : "Administrator";
   return {
     title: "Your account",
     body: `<div class="person big">${ctx.user?.photo ? `<img class="avatar" src="${esc(ctx.user.photo)}" alt="">` : `<span class="avatar">${esc((ctx.user?.name || "A").slice(0, 1).toUpperCase())}</span>`}

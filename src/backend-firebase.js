@@ -1,16 +1,16 @@
 /* Firebase data layer.
    Everybody may read the published timetables without signing in.
-   Only administrators (the school account and the admin logins it creates) may change anything.
+   Only administrators may change anything: they sign in with a username and password.
    Timetable records keep their existing place and shape:
      users/{libraryUid}/timetables/{id}            current state of one timetable
      users/{libraryUid}/timetables/{id}/versions   saved change history
    Two small documents describe the portal itself:
      portal/config   public  – which timetables are published and from which date
-     portal/access   private – the admin logins                                           */
+     portal/access   private – the admin logins, and which of them is the main admin      */
 import { initializeApp, deleteApp } from "firebase/app";
 import {
-  getAuth, GoogleAuthProvider, EmailAuthProvider, browserLocalPersistence, inMemoryPersistence, setPersistence,
-  onAuthStateChanged, signInWithPopup, signInWithCredential, signInWithEmailAndPassword,
+  getAuth, EmailAuthProvider, browserLocalPersistence, inMemoryPersistence, setPersistence,
+  onAuthStateChanged, signInWithEmailAndPassword,
   createUserWithEmailAndPassword, updateProfile, reauthenticateWithCredential, updatePassword, signOut,
 } from "firebase/auth";
 import {
@@ -84,14 +84,6 @@ export function createFirebaseBackend(platform = {}) {
 
     /* ---------- people ---------- */
     onAuth(callback) { return onAuthStateChanged(auth, (user) => callback(publicUser(user))); },
-    async signInGoogle() {
-      if (platform.googleIdToken) {
-        const idToken = await platform.googleIdToken();
-        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
-      } else {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-      }
-    },
     async signInPassword(login, password) {
       await signInWithEmailAndPassword(auth, loginToEmail(login), password);
     },

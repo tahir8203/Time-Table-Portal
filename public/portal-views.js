@@ -421,7 +421,7 @@
       '<li><b>Timetables</b>Each timetable has its own card on the home page: the one <i>in use</i>, any <i>upcoming</i> one with its start date, and the <i>earlier</i> ones.</li>' +
       '</ol></div></div>';
     h += appCard();
-    if (!admin) return h + '<div class="card"><h2>' + icon('lock') + 'Changing the timetable</h2><div class="body">Only administrators can change the timetable. Choose <b>Admin sign in</b> at the top and enter your username and password. The school account signs in with Google.</div></div>';
+    if (!admin) return h + '<div class="card"><h2>' + icon('lock') + 'Changing the timetable</h2><div class="body">Only administrators can change the timetable. Choose <b>Admin sign in</b> at the top and enter your username and password.</div></div>';
     h += '<div class="card"><h2>' + icon('layers') + 'Timetables and cards</h2><div class="body"><ol class="steps">' +
       '<li><b>One card per timetable</b>Open <i>Timetables</i>. The card marked <i>In use</i> is what everyone sees.</li>' +
       '<li><b>Make the next timetable</b>Choose <i>New timetable</i>. It starts as a copy (or with empty lessons) in its own card and stays hidden while you work on it.</li>' +
@@ -444,8 +444,8 @@
       '</ol></div></div>';
     h += '<div class="card"><h2>' + icon('shield') + 'Cover for leave</h2><div class="body">Tick who is absent and the portal shares their periods among the teachers who are free, giving the next turn to whoever has done the fewest so far. Use <b>Do not assign cover today</b> to keep a teacher out of the extra periods on a date. Everyone sees the result under <i>Leave and cover</i>.</div></div>';
     h += '<div class="card"><h2>' + icon('key') + 'Who can change the timetable</h2><div class="body"><ul class="tight">' +
-      '<li><b>The school account</b> signs in with Google. It adds and removes admin logins and can delete a timetable for good.</li>' +
       '<li><b>Admin logins</b> use a username and password. They can edit, publish, record leave and restore versions.</li>' +
+      '<li><b>The main admin</b> is the login that also adds and removes the other admin logins and can delete a timetable for good.</li>' +
       '<li>Everyone else reads the published timetable without signing in.</li></ul></div></div>';
     h += '<div class="card"><h2>' + icon('info') + 'If something looks wrong</h2><div class="body"><ul class="tight">' +
       '<li><b>A cell is red</b> — a teacher is booked in two classes at once on at least one weekday.</li>' +
@@ -530,7 +530,7 @@
     if (account) {
       if (info.isAdmin && info.user) {
         account.className = 'account is-in';
-        account.innerHTML = '<span class="avatar">' + esc(String(info.user.name || info.user.login || 'A').slice(0, 1).toUpperCase()) + '</span><span class="account-text"><b>' + esc(info.user.name || info.user.login || 'Administrator') + '</b><small>' + (info.role === 'owner' ? 'School account' : 'Administrator') + '</small></span>';
+        account.innerHTML = '<span class="avatar">' + esc(String(info.user.name || info.user.login || 'A').slice(0, 1).toUpperCase()) + '</span><span class="account-text"><b>' + esc(info.user.name || info.user.login || 'Administrator') + '</b><small>' + (info.role === 'owner' ? 'Main admin' : 'Administrator') + '</small></span>';
         account.setAttribute('aria-label', 'Your account');
       } else {
         account.className = 'account';

@@ -1,8 +1,8 @@
 /* Timetable Office — online library, public viewing and admin editing.
 
    • Anyone can open the portal and read the published timetable. No sign-in.
-   • An administrator signs in (username + password, or the school's Google account)
-     to change it. Changes save online by themselves and are written to the change history.
+   • An administrator signs in with a username and password to change it. The main
+     admin also adds and removes the other admin logins. Changes save online by themselves and are written to the change history.
    • Every timetable is a card. A new timetable is made in its own card and takes over
      from the date it is put in use; the earlier one stays complete.
 
@@ -64,7 +64,7 @@ function friendlyError(error) {
   if (code === "auth/unauthorized-domain") return "This website address is not allowed to sign in yet. Add it under Firebase Authentication → Authorized domains.";
   if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email", "auth/invalid-login-credentials"].includes(code)) return "Wrong username or password.";
   if (code === "auth/too-many-requests") return "Too many attempts. Wait a few minutes and try again.";
-  if (code === "auth/operation-not-allowed") return "Username and password sign-in is not switched on for this portal yet. Use the school’s Google account for now.";
+  if (code === "auth/operation-not-allowed") return "Username and password sign-in is not switched on for this portal yet.";
   if (code === "auth/weak-password") return "Choose a longer password (at least 8 characters).";
   if (code === "auth/requires-recent-login") return "Please sign out, sign in again and retry.";
   if (code === "auth/network-request-failed" || code === "unavailable") return "No connection to the server. Check the internet and try again.";
@@ -350,7 +350,9 @@ async function resolveRole() {
   const key = `${P.user.uid}|${libraryUid() || ""}`;
   try {
     P.access = await backend.getAccess();
-    P.role = P.user.uid === libraryUid() ? "owner" : ((P.access.adminUids || []).includes(P.user.uid) ? "admin" : "viewer");
+    /* "owner" is the main admin: a login listed in ownerUids (or the account that owns the library). */
+    const main = P.user.uid === libraryUid() || (P.access.ownerUids || []).includes(P.user.uid);
+    P.role = main ? "owner" : ((P.access.adminUids || []).includes(P.user.uid) ? "admin" : "viewer");
   } catch (error) {
     if (error?.code !== "permission-denied") console.warn(error);
     P.role = "viewer";
@@ -394,7 +396,7 @@ async function doSettle() {
 
   if (!P.config) {
     P.loadState = "empty";
-    P.loadMessage = P.user ? "This account cannot set up the portal. Sign in with the school account." : "The timetable has not been published yet. An administrator needs to sign in once.";
+    P.loadMessage = P.user ? "This login cannot set up the portal." : "The timetable has not been published yet. An administrator needs to sign in once.";
     refresh(); return;
   }
   const want = desiredId();
@@ -811,16 +813,6 @@ async function signInPassword() {
   if (ok) { window.closeDlg(); toast("Signed in — you can change the timetable now"); refresh(); window.render?.(); }
   else openLogin();
 }
-async function signInGoogle() {
-  if (P.login.busy) return;
-  P.login.busy = true; P.login.error = ""; openLogin();
-  let ok = false;
-  try { await backend.signInGoogle(); ok = await afterSignIn("That Google account is not the school account of this portal. Use an admin username and password instead."); }
-  catch (error) { console.warn(error); P.login.error = friendlyError(error); }
-  P.login.busy = false;
-  if (ok) { window.closeDlg(); toast("Signed in — you can change the timetable now"); refresh(); window.render?.(); }
-  else openLogin();
-}
 async function logOut() {
   if (window.DIRTY && canEdit()) { const ok = await commitNow({ automatic: true }); if (!ok && !(await ask("Your last edits were not saved", "They could not be saved online. Sign out anyway?", { ok: "Sign out anyway", danger: true }))) return; }
   closePreview({ silent: true });
@@ -857,7 +849,7 @@ async function confirmAddAdmin() {
   const ok = await perform(async () => {
     const made = await backend.createAdminLogin(login, pass, name);
     P.access = await backend.saveAccess((access) => {
-      const next = { adminUids: Array.from(new Set([...(access.adminUids || []), made.uid])), admins: { ...(access.admins || {}) } };
+      const next = { ...access, adminUids: Array.from(new Set([...(access.adminUids || []), made.uid])), admins: { ...(access.admins || {}) } };
       next.admins[made.uid] = { uid: made.uid, login, name, addedAt: Date.now() };
       return next;
     }, who());
@@ -866,11 +858,12 @@ async function confirmAddAdmin() {
 }
 async function removeAdmin(uid) {
   const admin = P.access?.admins?.[uid];
+  if ((P.access?.ownerUids || []).includes(uid)) { toast("The main admin login cannot be removed."); return; }
   if (!(await ask("Remove this admin login?", `“${admin?.login || "This login"}” will no longer be able to change the timetable.`, { ok: "Remove login", danger: true }))) return;
   await perform(async () => {
     P.access = await backend.saveAccess((access) => {
       const admins = { ...(access.admins || {}) }; delete admins[uid];
-      return { adminUids: (access.adminUids || []).filter((value) => value !== uid), admins };
+      return { ...access, adminUids: (access.adminUids || []).filter((value) => value !== uid), admins };
     }, who());
   }, { successMessage: "Admin login removed" });
 }
@@ -901,7 +894,6 @@ const actions = {
   account: () => (P.user && isAdmin() ? dialog(ui.accountDialog({ role: P.role, user: P.user })) : openLogin()),
   logout: () => logOut(),
   "login-password": () => signInPassword(),
-  "login-google": () => signInGoogle(),
   "toggle-password": (data, element) => { const input = element.parentElement?.querySelector("input"); if (input) input.type = input.type === "password" ? "text" : "password"; },
   "goto-access": () => { window.closeDlg(); window.go("access"); },
   retry: () => { P.loadState = "loading"; refresh(); settle(); },
