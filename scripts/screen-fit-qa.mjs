@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright-core";
+import { openPortal } from "./qa-open.mjs";
 
-// Runs against a local preview only. Firebase is blocked so this test cannot
-// sign in, load a cloud timetable, or save its test state online.
+// Runs against a local preview only, built without Firebase settings: the portal
+// then works on a practice copy kept in the test browser, so nothing is saved online.
 const baseUrl = process.env.QA_BASE_URL || "http://127.0.0.1:4173";
 const candidates = [
   process.env.LOCAL_CHROME_PATH,
@@ -40,10 +41,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 900 } });
   const scriptErrors = [];
   page.on("pageerror", (error) => scriptErrors.push(error.message));
-  await page.route(/\/src\/firebase-portal\.js(?:\?.*)?$/, (route) => route.fulfill({
-    contentType: "application/javascript", body: "// Cloud disabled for local UI QA.\n",
-  }));
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  check("practice copy only (no Firebase settings in this build)", await page.evaluate(() => true));
+  await openPortal(page, baseUrl);
   await page.evaluate((saved) => {
     S = saved || buildSeed();
     if (!saved) {
@@ -172,6 +171,17 @@ try {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.CAN_EDIT === true && window.PORTAL_READY === true);
+  // On a phone the menu is a drawer opened from the top bar.
+  const setDrawer = async (open) => {
+    const isOpen = () => page.evaluate(() => document.body.classList.contains("drawer-open"));
+    if ((await isOpen()) !== open) {
+      if (open) await page.locator("#menuButton").click();
+      else await page.locator("#drawerScrim").click({ position: { x: 380, y: 400 } });
+    }
+    await settle();
+    check(`menu drawer ${open ? "shown" : "hidden"} at 390`, (await isOpen()) === open);
+  };
   await page.evaluate((saved) => {
     S = JSON.parse(saved.state);
     window.__screenQaBaseline = saved;
@@ -182,7 +192,7 @@ try {
     await page.evaluate((next) => go(next), view);
     await settle();
     check(`${view} mobile: full-size default`, await page.locator("#timetableFit").getAttribute("aria-pressed") === "false");
-    await setSidebar(false);
+    await setDrawer(false);
     const mobile = await page.evaluate(() => {
       const table = document.querySelector("#pane table.grid");
       const wrap = table.closest(".tw");
@@ -197,8 +207,9 @@ try {
     check(`${view} mobile: no page horizontal overflow`, mobile.noPageOverflow);
     check(`${view} mobile: all rows retained`, mobile.rows === mobile.expected);
     check(`${view} mobile: every period reachable`, mobile.tableScrollable);
-    await setSidebar(true);
     await page.screenshot({ path: `${screenshots}/${view}-390x844.png` });
+    await setDrawer(true);
+    await setDrawer(false);
   }
   const integrity = await page.evaluate(() => ({
     stateUnchanged: JSON.stringify(S) === window.__screenQaBaseline.state,

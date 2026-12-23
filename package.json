@@ -16,7 +16,8 @@
     "qa:cover": "node scripts/cover-qa.mjs",
     "qa:screen-fit": "node scripts/screen-fit-qa.mjs",
     "qa:pdf": "node scripts/pdf-qa.mjs",
-    "qa:pdf-preview": "node scripts/pdf-preview-qa.mjs"
+    "qa:pdf-preview": "node scripts/pdf-preview-qa.mjs",
+    "qa:rules": "node scripts/rules-qa.mjs"
   },
   "dependencies": {
     "@sparticuz/chromium": "149.0.0",

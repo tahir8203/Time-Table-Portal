@@ -1,6 +1,6 @@
 # GES Timetable Portal
 
-A browser-based school timetable portal with class/teacher views, weekday-specific lesson splits, auto-build, leave cover, strong black-and-white printing, and a private Firebase library for multiple timetables with online version history.
+A browser-based school timetable portal with class/teacher views, weekday-specific lesson splits, auto-build, leave cover, strong black-and-white printing, and an online library of timetables that everyone can read without signing in and administrators manage, with a full change history.
 
 Cover fairness uses editable yearly historical totals with a cutoff date and daily workload credits. Actual cover/leave records remain separate. The default balancing period is the selected year; historical totals replace recorded covers through their cutoff in the score only. Daily credits start on their configured date and exclude every Saturday, Sunday and recorded leave day, including manually configured credits. Month-end rewards have been removed; old reward records never affect scores. Credits are stored with Firebase timetable states and versions.
 
@@ -20,29 +20,43 @@ Auto-build has no back-to-back or consecutive-period limit. A teacher may teach 
 
 The hosted app starts from `index.html`. Its working timetable data is stored in Firebase rather than browser downloads.
 
+## Who can do what
+
+| | Reads the published timetable | Changes timetables, leave and cover | Publishes, restores versions | Admin logins, deleting a timetable |
+|---|---|---|---|---|
+| Everyone (no sign-in) | yes | – | – | – |
+| Admin login (username + password) | yes | yes | yes | – |
+| School account (Google) | yes | yes | yes | yes |
+
+- **Each timetable has its own card.** One is *In use*; a new one is made in its own card, stays hidden while it is prepared, and is put in use from today or from a chosen date (it then shows as *Upcoming*). The previous one moves to *Earlier timetables* and stays complete.
+- **Saving is automatic.** *Changes* lists every change in plain words (which lesson, teacher, timing, leave or cover), when and by whom. Any earlier state can be viewed, restored or given a name.
+- The school account creates the admin logins inside the portal (*Admin access*). Their names are stored only in the change history, which administrators alone can read.
+
 ## Run locally
 
 1. Install Node.js 24.
 2. Run `npm install`.
 3. Run `npm run dev` and open the address shown.
 
-The hosted portal is cloud-first. Once Firebase is configured, users must sign in before opening or editing timetable data.
+Without Firebase settings the portal opens on a **practice copy** kept in the browser: nothing is sent anywhere. The sign-in window explains the practice login.
 
 ## Connect Firebase
 
 1. In the [Firebase console](https://console.firebase.google.com/), select the Firebase project and add a Web app.
-2. In **Build → Authentication → Sign-in method**, enable **Google**.
+2. In **Build → Authentication → Sign-in method**, enable **Google** (the school account) and **Email/Password** (the admin logins).
 3. In **Build → Firestore Database**, create or select the default database.
-4. Copy `.env.example` to `.env.local` and replace each value with the matching Firebase web-app configuration value. Keep `VITE_FIREBASE_DATABASE_ID=(default)` so the portal uses the project database reserved for timetable data.
-5. Deploy the included private-user rules:
+4. Copy `.env.example` to `.env.local` and replace each value with the matching Firebase web-app configuration value. Keep `VITE_FIREBASE_DATABASE_ID=(default)`.
+5. Put the school account's Firebase user id in `schoolUid()` at the top of `firestore.rules`, check the rules and deploy them:
 
    ```text
    npx firebase-tools login
-   npx firebase-tools use --add
+   node scripts/rules-qa.mjs
    npx firebase-tools deploy --only firestore:rules
    ```
 
-The default Firestore database is reserved for the timetable portal. The rules deny every other path, and each signed-in user can read and write only `users/{their uid}/timetables/*`.
+6. Open the portal and sign in once with the school account: it records which timetable is in use (`portal/config`), and from then on everyone can read it.
+
+What the rules allow: `portal/config` and the timetables it lists as published are readable by everyone; everything else — unpublished timetables, the whole change history, `portal/access` — needs an administrator. Only the school account edits `portal/access` or deletes a timetable, and every other path is denied. `scripts/rules-qa.mjs` checks these cases against the rules file on this PC without deploying anything.
 
 ## Publish through GitHub and Vercel
 
@@ -52,13 +66,13 @@ The default Firestore database is reserved for the timetable portal. The rules d
 4. Deploy. Future pushes to the connected GitHub branch will deploy automatically.
 5. Back in Firebase Authentication, add the final Vercel domain (for example `your-project.vercel.app`) under **Settings → Authorized domains** so Google sign-in is allowed there.
 
-## Cloud workflow
+## Timetable workflow
 
-- **Save as new** creates a separately named Firestore record and version 1.
-- **Save now** and automatic saving update the timetable currently marked OPEN and create another immutable version.
-- **Open** restores any saved timetable later.
-- **Duplicate** creates another version without changing the original.
-- **Versions** shows up to the latest 50 saved versions and can restore an earlier state.
+- **New timetable** starts a card of its own, as a copy of an existing timetable or with the same school setup and empty lessons.
+- **Put in use…** publishes a card from today or from a date; **Stop showing** hides it again. Nothing is deleted by either.
+- **Continue** opens a card for editing; edits save by themselves a few seconds later. Edits made within minutes of each other share one entry in *Changes*.
+- **Save a named version** marks an important state. **View** shows an earlier state without touching the current one; **Restore** brings it back and keeps the replaced state in the list.
+- **Duplicate**, **Rename** and (school account only, unpublished cards only) **Delete for good** are in each card's menu.
 - **New timetable from same school setup** keeps teachers, classes, subjects and timings, while clearing lessons, leave and cover.
 - **Teacher priority** is stored in the timetable itself. Existing timetables are grouped with EST teachers first and PST teachers second; drag roster rows to create a custom order. Teacher screens, dropdowns, CSV exports and printable teacher sheets use the same saved order.
 - **Fixed Auto-build periods** let each lesson-plan row pin one occurrence to P1-P8. Fixed slots are hard constraints, save with Firebase versions and remain fixed in every generated and printed timetable.
@@ -74,4 +88,19 @@ Every print mode downloads a PDF generated by an authenticated Vercel function u
 - asserts that every source sheet produces exactly one PDF page;
 - uses only black, white and grey and disables browser headers, URLs, dates and page numbering.
 
-The PDF request contains only the current printable timetable markup, is accepted only with a valid Firebase sign-in token, and is not stored by the function.
+The PDF request contains only the current printable timetable markup, is accepted only with a valid Firebase sign-in token, and is not stored by the function. Visitors who are not signed in print with the browser's own print and see an on-screen preview.
+
+## Android app
+
+The app (`../mobile`, Capacitor) shows these same screens; `../prepare-mobile.mjs` copies them in and `../build-apk.ps1` builds the signed app.
+
+**In-app updates.** Each build also writes `public/app-version.json` and copies the app file to `public/downloads/`. When the portal is published, every installed app sees the newer version the next time it opens, offers it, downloads it and hands it to Android's installer (Android accepts only a file signed with the app's own key). To release a new version: raise `versionCode` and `versionName` in `../mobile/android/app/build.gradle`, describe it in `../mobile/release-notes.txt`, build, then publish the portal. The portal's Help page offers the same file to people who do not have the app yet.
+
+## Checks
+
+```text
+npm run qa:cover        npm run qa:catalog      npm run qa:class-order
+npm run qa:auto-build   npm run qa:screen-fit   npm run qa:rules
+```
+
+The browser checks run against `npm run dev` (set `QA_BASE_URL`) on the practice copy. `qa:rules` needs the Firebase CLI signed in and changes nothing.

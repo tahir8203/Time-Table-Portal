@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GES 53/2-L">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B52F0"/><stop offset="1" stop-color="#3B2FC9"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#E879F9"/></linearGradient>
+    <clipPath id="c"><rect width="64" height="64" rx="15"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="url(#a)"/>
+    <path fill="#5CC8FA" d="M-40 55C-10 41 40 47 104 26V104H-40z"/>
+    <path fill="url(#b)" d="M-40 60C-8 47 42 52 104 33V104H-40z"/>
+    <path fill="#1B1670" d="M-40 66C-8 54 42 59 104 41V104H-40z"/>
+    <text x="32" y="24" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-size="19" font-weight="800" fill="#fff" letter-spacing=".6">GES</text>
+    <text x="32" y="38.5" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#fff">53/2-L</text>
+  </g>
+</svg>

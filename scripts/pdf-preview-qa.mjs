@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { chromium } from "playwright-core";
+import { openPortal } from "./qa-open.mjs";
 
 const baseUrl = process.env.QA_BASE_URL || "http://127.0.0.1:4173";
 const candidates = [
@@ -37,7 +38,7 @@ try {
       body: fixture,
     });
   });
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await openPortal(page, baseUrl);
   await page.evaluate(() => {
     window.CloudPortal = { getIdToken: async () => "qa-token", requiresSignIn: () => false };
     VIEW = "print";

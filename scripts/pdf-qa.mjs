@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { openPortal } from "./qa-open.mjs";
 import { buildPdf, cleanFragment } from "../api/pdf.js";
 
 const baseUrl = process.env.QA_BASE_URL || "http://127.0.0.1:4173";
@@ -19,7 +20,7 @@ const browser = await chromium.launch({
 
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await openPortal(page, baseUrl);
   const source = await page.evaluate(() => {
     const originalTeachers = S.teachers.slice();
     const originalMode = S.teacherOrderMode;

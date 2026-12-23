@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<!-- saved from url=(0073)file:///C:/Users/Hameed%20Computers/Downloads/GES-Timetable-Portal_3.html -->
 <html lang="en" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timetable Office — GES 53/2-L Okara</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="The timetable of GES 53/2-L Okara: classes, teachers, period timings, leave and cover.">
+<meta name="theme-color" content="#4F46E5">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>GES 53/2-L Timetable Office</title>
+<script>try{var savedLook=localStorage.getItem('timetable-theme');if(savedLook==='dark'||savedLook==='light')document.documentElement.setAttribute('data-theme',savedLook);}catch(e){}</script>
 <style>
 :root, html[data-theme="classic"]{
   --page:#EEF2F7; --paper:#FFFFFF; --wash:#EEF2F7; --wash-2:#F7F9FC;
@@ -331,39 +336,32 @@ table.pcard tr.free td.mainv{color:#000;font-style:italic;font-weight:700;backgr
   .pane{padding:14px}
 }
 </style>
-<link rel="stylesheet" href="/src/ui-refresh.css" media="screen">
+<link rel="stylesheet" href="/src/modern.css">
 </head>
-<body>
+<body data-shell="1">
 <script id="stateData" type="application/json">null</script>
-<header class="screen-tools" id="screenTools">
-  <button class="btn sm" id="sidebarToggle" type="button" aria-label="Hide navigation" aria-controls="sideNav" aria-expanded="true">☰ <span>Hide menu</span></button>
-  <span class="screen-brand">Timetable Office</span>
+<header class="topbar screen-tools" id="screenTools">
+  <button class="iconbtn only-small" id="menuButton" type="button" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+  <button class="iconbtn only-wide" id="sidebarToggle" type="button" aria-label="Hide navigation" aria-controls="sideNav" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg><span class="sr-only">Hide menu</span></button>
+  <a class="brand" href="#" data-go="home"><span class="brand-mark" id="brandMark"></span><span class="brand-text"><b>GES 53/2-L</b><small id="brandSub">Timetable Office</small></span></a>
   <span class="spacer"></span>
-  <span id="fitStatus" class="small muted" role="status"></span>
+  <span id="fitStatus" class="fit-status" role="status"></span>
   <button class="btn sm" id="timetableFit" type="button" aria-pressed="false" hidden>Fit to screen</button>
+  <span class="status is-busy" id="statusChip" role="status"><i></i><span>Opening…</span></span>
+  <button class="iconbtn" id="themeToggle" type="button" aria-label="Switch to dark colours"></button>
+  <button class="account" id="accountBtn" type="button" data-act="account"><span class="account-text"><b>Admin sign in</b></span></button>
 </header>
 <div class="shell">
   <aside class="rail" id="sideNav">
-    <div class="crest">
-      <div class="sch">GES 53/2-L Okara</div>
-      <div class="sub">Timetable Office</div>
-      <div class="hm">Headmaster<br>Muhammad Tahir Mehmood</div>
-    </div>
-    <nav class="nav" id="nav"><b>Plan</b><button data-v="dash" class=""><span class="ic">◧</span>Overview</button><button data-v="grid" class="on"><span class="ic">▦</span>Class timetable</button><button data-v="tw" class=""><span class="ic">◫</span>Teacher timetable</button><button data-v="per" class=""><span class="ic">▤</span>One period</button><b>Cover</b><button data-v="cover" class=""><span class="ic">◍</span>Cover for leave</button><b>Build</b><button data-v="gen" class=""><span class="ic">⚙</span>Auto-build</button><button data-v="setup" class=""><span class="ic">☰</span>Teachers, classes, subjects</button><button data-v="time" class=""><span class="ic">◔</span>Period timings</button><b>Issue</b><button data-v="print" class=""><span class="ic">⎙</span>Print &amp; export</button><button data-v="help" class=""><span class="ic">?</span>How to use this</button></nav>
-    <div class="railfoot">
-      <div class="cloudbadge warn" id="cloudBadge">Cloud setup needed</div>
-      <div class="themepick" id="themePick">
-        <button data-th="light" class="on">Light</button>
-        <button data-th="classic" class="">Classic</button>
-        <button data-th="dark" class="">Dark</button>
-      </div>
-    </div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="railfoot"><b>GES 53/2-L Okara</b><small>Timetable Office</small></div>
   </aside>
-  <main class="pane" id="pane"><div class="phead"><div><h1>Class timetable</h1><div class="note">Click any cell to set or change the subject and teacher. Changes appear on the teacher timetable straight away.</div></div></div><div class="bar"><button class="btn" id="gClear">Clear all unlocked</button><button class="btn" id="gLockAll">Lock every filled cell</button><button class="btn" id="gUnlock">Unlock all</button><span class="spacer"></span><span class="small muted">Amber dot = locked, kept by Auto-build</span></div><div class="card"><div class="tw"><table class="grid"><thead><tr><th>Class</th><th>Class teacher</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th class="num">P4</th><th class="num">P5</th><th class="brkh">B</th><th class="num">P6</th><th class="num">P7</th><th class="num">P8</th></tr><tr><th class="t2"></th><th class="t2"></th><th class="t2">8:15 - 8:55<br>Fri 8:15 - 9:00</th><th class="t2">8:55 - 9:30<br>Fri 9:00 - 9:40</th><th class="t2">9:30 - 10:05<br>Fri 9:40 - 10:20</th><th class="t2">10:05 - 10:40<br>Fri 10:20 - 11:00</th><th class="t2">10:40 - 11:15<br>Fri 11:00 - 11:35</th><th class="brkh"></th><th class="t2">11:45 - 12:20<br>Fri 11:35 - 12:10</th><th class="t2">12:20 - 12:55<br>Fri 12:10 - 12:45</th><th class="t2">12:55 - 1:30<br>Fri —</th></tr></thead><tbody><tr><td class="cls">8th</td><td class="ct">SIR ARSHAD</td><td class="slot locked" data-c="c34_rbn7" data-p="1"><span class="s">MATH</span><span class="t">SIR ARSHAD</span></td><td class="slot locked" data-c="c34_rbn7" data-p="2"><span class="s">URDU</span><span class="t">SIR ARSHAD</span></td><td class="slot locked" data-c="c34_rbn7" data-p="3"><span class="s">T.QURAN</span><span class="t">SIR KHADIM</span></td><td class="slot locked" data-c="c34_rbn7" data-p="4"><span class="s">COMPUTER</span><span class="t">SIR RIZWAN</span></td><td class="slot locked" data-c="c34_rbn7" data-p="5"><span class="s">ENGLISH</span><span class="t">SIR SHAHID</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c34_rbn7" data-p="6"><span class="s">S.ST</span><span class="t">MISS SHABANA</span></td><td class="slot locked" data-c="c34_rbn7" data-p="7"><span class="s">SCIENCE</span><span class="t">MISS MARIA</span></td><td class="slot locked" data-c="c34_rbn7" data-p="8"><span class="s">ISLAMIAT</span><span class="t">MISS MARIA</span></td></tr><tr><td class="cls">7th</td><td class="ct">SIR WAJAHAT</td><td class="slot locked" data-c="c35_x7ng" data-p="1"><span class="s">MATH</span><span class="t">SIR WAJAHAT</span></td><td class="slot locked" data-c="c35_x7ng" data-p="2"><span class="s">HIS/GEO</span><span class="t">SIR WAJAHAT</span></td><td class="slot locked" data-c="c35_x7ng" data-p="3"><span class="s">SCIENCE</span><span class="t">MISS MARIA</span></td><td class="slot locked" data-c="c35_x7ng" data-p="4"><span class="s">ENGLISH</span><span class="t">SIR SALEH</span></td><td class="slot locked" data-c="c35_x7ng" data-p="5"><span class="s">ISLAMIAT</span><span class="t">SIR ADREES</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c35_x7ng" data-p="6"><span class="s">COMPUTER</span><span class="t">SIR RIZWAN</span></td><td class="slot locked" data-c="c35_x7ng" data-p="7"><span class="s">URDU</span><span class="t">SIR ADREES</span></td><td class="slot locked" data-c="c35_x7ng" data-p="8"><span class="s">T.QURAN</span><span class="t">SIR KHADIM</span></td></tr><tr><td class="cls">6th</td><td class="ct">MISS SHABANA</td><td class="slot locked" data-c="c36_w35r" data-p="1"><span class="s">SCIENCE</span><span class="t">MISS SHABANA</span></td><td class="slot locked" data-c="c36_w35r" data-p="2"><span class="s">ISLAMIAT</span><span class="t">SIR ADREES</span></td><td class="slot locked" data-c="c36_w35r" data-p="3"><span class="s">COMPUTER</span><span class="t">SIR RIZWAN</span></td><td class="slot locked" data-c="c36_w35r" data-p="4"><span class="s">ENGLISH</span><span class="t">SIR SHAHID</span></td><td class="slot locked" data-c="c36_w35r" data-p="5"><span class="s">T.QURAN</span><span class="t">MISS SHABANA</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c36_w35r" data-p="6"><span class="s">MATH</span><span class="t">SIR SALMAN</span></td><td class="slot locked" data-c="c36_w35r" data-p="7"><span class="s">HIS/GEO</span><span class="t">SIR MANZOOR</span></td><td class="slot locked" data-c="c36_w35r" data-p="8"><span class="s">URDU</span><span class="t">SIR RIZWAN</span></td></tr><tr><td class="cls">5th</td><td class="ct">SIR KHADIM</td><td class="slot locked" data-c="c37_ods6" data-p="1"><span class="s">URDU</span><span class="t">SIR KHADIM</span></td><td class="slot locked" data-c="c37_ods6" data-p="2"><span class="s">NAZRA</span><span class="t">SIR KHADIM</span></td><td class="slot locked" data-c="c37_ods6" data-p="3"><span class="s">MATH</span><span class="t">SIR WAJAHAT</span></td><td class="slot locked" data-c="c37_ods6" data-p="4"><span class="s">ISLAMIAT</span><span class="t">SIR MANZOOR</span></td><td class="slot locked" data-c="c37_ods6" data-p="5"><span class="s">ENGLISH (A)</span><span class="t">SIR SALEH</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c37_ods6" data-p="6"><span class="s">ENGLISH (B)</span><span class="t">SIR SALEH</span></td><td class="slot locked" data-c="c37_ods6" data-p="7"><span class="s">S.ST</span><span class="t">MISS SHAMIM</span></td><td class="slot locked" data-c="c37_ods6" data-p="8"><span class="s">SCIENCE</span><span class="t">MISS SHABANA</span></td></tr><tr><td class="cls">4th A</td><td class="ct">SIR SALMAN</td><td class="slot locked" data-c="c38_z00w" data-p="1"><span class="s">ENGLISH (A)</span><span class="t">SIR SALMAN</span></td><td class="slot locked" data-c="c38_z00w" data-p="2"><span class="s">ENGLISH (B)</span><span class="t">SIR SALMAN</span></td><td class="slot locked" data-c="c38_z00w" data-p="3"><span class="s">NAZRA</span><span class="t">SIR MANZOOR</span></td><td class="slot locked" data-c="c38_z00w" data-p="4"><span class="s">ISLAMIAT</span><span class="t">SIR SALMAN</span></td><td class="slot locked" data-c="c38_z00w" data-p="5"><span class="s">MATH</span><span class="t">SIR SALMAN</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c38_z00w" data-p="6"><span class="s">SCIENCE</span><span class="t">SIR SHAHID</span></td><td class="slot locked" data-c="c38_z00w" data-p="7"><span class="s">S.ST</span><span class="t">SIR ARSHAD</span></td><td class="slot locked" data-c="c38_z00w" data-p="8"><span class="s">URDU</span><span class="t">SIR MANZOOR</span></td></tr><tr><td class="cls">4th B</td><td class="ct">MISS NAZIA</td><td class="slot locked" data-c="c39_w3od" data-p="1"><span class="s">URDU</span><span class="t">MISS NAZIA</span></td><td class="slot locked" data-c="c39_w3od" data-p="2"><span class="s">ENGLISH (B)</span><span class="t">MISS NAZIA</span></td><td class="slot locked" data-c="c39_w3od" data-p="3"><span class="s">ENGLISH (A)</span><span class="t">MISS NAZIA</span></td><td class="slot locked" data-c="c39_w3od" data-p="4"><span class="s">SCIENCE</span><span class="t">MISS SHABANA</span></td><td class="slot locked" data-c="c39_w3od" data-p="5"><span class="s">ISLAMIAT</span><span class="t">SIR ARSHAD</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c39_w3od" data-p="6"><span class="s">NAZRA</span><span class="t">SIR WAJAHAT</span></td><td class="slot locked" data-c="c39_w3od" data-p="7"><span class="s">MATH</span><span class="t">SIR WAJAHAT</span></td><td class="slot locked" data-c="c39_w3od" data-p="8"><span class="s">S.ST</span><span class="t">MISS NAZIA</span></td></tr><tr><td class="cls">3rd A</td><td class="ct">MISS SHAZIA</td><td class="slot locked" data-c="c40_v1bz" data-p="1"><span class="s">ENGLISH (A)</span><span class="t">MISS SHAZIA</span></td><td class="slot locked" data-c="c40_v1bz" data-p="2"><span class="s">ENGLISH (B)</span><span class="t">MISS SHAZIA</span></td><td class="slot locked" data-c="c40_v1bz" data-p="3"><span class="s">NAZRA</span><span class="t">MISS SHAZIA</span></td><td class="slot locked" data-c="c40_v1bz" data-p="4"><span class="s">G.K</span><span class="t">MISS NAZIA</span></td><td class="slot locked" data-c="c40_v1bz" data-p="5"><span class="s">MATH</span><span class="t">MISS SHAZIA</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c40_v1bz" data-p="6"><span class="s">URDU (A)</span><span class="t">MISS SHAZIA</span></td><td class="slot locked" data-c="c40_v1bz" data-p="7"><span class="s">ISLAMIAT</span><span class="t">MISS NURGUS</span></td><td class="slot locked" data-c="c40_v1bz" data-p="8"><span class="s">URDU (B)</span><span class="t">MISS SHAZIA</span></td></tr><tr><td class="cls">3rd B</td><td class="ct">SIR SALEH</td><td class="slot locked" data-c="c41_x211" data-p="1"><span class="s">ENGLISH (A)</span><span class="t">SIR SALEH</span></td><td class="slot locked" data-c="c41_x211" data-p="2"><span class="s">ENGLISH (B)</span><span class="t">SIR SALEH</span></td><td class="slot locked" data-c="c41_x211" data-p="3"><span class="s">G.K</span><span class="t">SIR SHAHID</span></td><td class="slot locked" data-c="c41_x211" data-p="4"><span class="s">ISLAMIAT</span><span class="t">SIR ARSHAD</span></td><td class="slot locked" data-c="c41_x211" data-p="5"><span class="s">URDU (A)</span><span class="t">SIR MANZOOR</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c41_x211" data-p="6"><span class="s">URDU (B)</span><span class="t">SIR MANZOOR</span></td><td class="slot locked" data-c="c41_x211" data-p="7"><span class="s">MATH</span><span class="t">SIR RIZWAN</span></td><td class="slot locked" data-c="c41_x211" data-p="8"><span class="s">NAZRA</span><span class="t">SIR SHAHID</span></td></tr><tr><td class="cls">2nd</td><td class="ct">MISS SHAMIM</td><td class="slot locked" data-c="c42_sjes" data-p="1"><span class="s">ENGLISH (A)</span><span class="t">MISS SHAMIM</span></td><td class="slot locked" data-c="c42_sjes" data-p="2"><span class="s">ENGLISH (B)</span><span class="t">MISS SHAMIM</span></td><td class="slot locked" data-c="c42_sjes" data-p="3"><span class="s">ISLAMIAT</span><span class="t">MISS SHAMIM</span></td><td class="slot locked" data-c="c42_sjes" data-p="4"><span class="s">URDU (A)</span><span class="t">MISS MARIA</span></td><td class="slot locked" data-c="c42_sjes" data-p="5"><span class="s">URDU (B)</span><span class="t">MISS MARIA</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c42_sjes" data-p="6"><span class="s">NAZRA</span><span class="t">SIR KHADIM</span></td><td class="slot locked" data-c="c42_sjes" data-p="7"><span class="s">MATH</span><span class="t">SIR FAROOQ</span></td><td class="slot locked" data-c="c42_sjes" data-p="8"><span class="s">G.K</span><span class="t">MISS SHAMIM</span></td></tr><tr><td class="cls">1st</td><td class="ct">SIR FAROOQ</td><td class="slot locked" data-c="c43_kevu" data-p="1"><span class="s">ISLAMIAT</span><span class="t">SIR FAROOQ</span></td><td class="slot locked" data-c="c43_kevu" data-p="2"><span class="s">NAZRA</span><span class="t">SIR FAROOQ</span></td><td class="slot locked" data-c="c43_kevu" data-p="3"><span class="s">ENGLISH (A)</span><span class="t">SIR ADREES</span></td><td class="slot locked" data-c="c43_kevu" data-p="4"><span class="s">ENGLISH (B)</span><span class="t">SIR ADREES</span></td><td class="slot locked" data-c="c43_kevu" data-p="5"><span class="s">URDU (A)</span><span class="t">SIR FAROOQ</span></td><td class="brk"><span>BREAK</span></td><td class="slot locked" data-c="c43_kevu" data-p="6"><span class="s">URDU (B)</span><span class="t">SIR FAROOQ</span></td><td class="slot locked" data-c="c43_kevu" data-p="7"><span class="s">MATH</span><span class="t">SIR YAHYA</span></td><td class="slot locked" data-c="c43_kevu" data-p="8"><span class="s">G.K</span><span class="t">SIR YAHYA</span></td></tr><tr><td class="cls">Nur</td><td class="ct">SIR AZEEM</td><td class="slot locked" data-c="c44_989e" data-p="1"><span class="s">ENGLISH</span><span class="t">SIR AZEEM</span></td><td class="slot locked" data-c="c44_989e" data-p="2"><span class="s">ENGLISH</span><span class="t">SIR AZEEM</span></td><td class="slot locked" data-c="c44_989e" data-p="3"><span class="s">MATH</span><span class="t">SIR FAROOQ</span></td><td class="slot locked" data-c="c44_989e" data-p="4"><span class="s">URDU</span><span class="t">SIR AZEEM</span></td><td class="slot locked" data-c="c44_989e" data-p="5"><span class="s">URDU</span><span class="t">SIR AZEEM</span></td><td class="brk"><span>BREAK</span></td><td class="slot empty" title="This class does not run P6"></td><td class="slot empty" title="This class does not run P7"></td><td class="slot empty" title="This class does not run P8"></td></tr><tr><td class="cls">ECE</td><td class="ct">MISS NURGUS</td><td class="slot locked" data-c="c45_foei" data-p="1"><span class="s">ENGLISH</span><span class="t">MISS NURGUS</span></td><td class="slot locked" data-c="c45_foei" data-p="2"><span class="s">ENGLISH</span><span class="t">MISS NURGUS</span></td><td class="slot locked" data-c="c45_foei" data-p="3"><span class="s">URDU</span><span class="t">MISS NURGUS</span></td><td class="slot locked" data-c="c45_foei" data-p="4"><span class="s">URDU</span><span class="t">MISS NURGUS</span></td><td class="slot locked" data-c="c45_foei" data-p="5"><span class="s">MATH</span><span class="t">MISS NURGUS</span></td><td class="brk"><span>BREAK</span></td><td class="slot empty" title="This class does not run P6"></td><td class="slot empty" title="This class does not run P7"></td><td class="slot empty" title="This class does not run P8"></td></tr></tbody></table></div></div></main>
+  <main class="pane" id="pane"></main>
 </div>
-
-<div class="scrim" id="scrim"><div class="dlg" id="dlg"><h3>5th — Period 3  <span class="hint">9:30 - 10:05</span></h3><div class="body"><label class="fld">Subject<select id="edS"><option value="">— choose subject —</option><option value="s19_geza">COMPUTER</option><option value="s20_5p1w">ENGLISH</option><option value="s21_bjg4">ENGLISH (A)</option><option value="s22_1so2">ENGLISH (B)</option><option value="s23_dv49">G.K</option><option value="s24_mnv0">HIS/GEO</option><option value="s25_wzet">ISLAMIAT</option><option value="s26_sf37" selected="">MATH</option><option value="s27_jk5c">NAZRA</option><option value="s28_0rl8">S.ST</option><option value="s29_7g9l">SCIENCE</option><option value="s30_kegl">T.QURAN</option><option value="s31_81mn">URDU</option><option value="s32_h85f">URDU (A)</option><option value="s33_gypn">URDU (B)</option></select></label><label class="fld">Teacher<select id="edT"><option value="">— choose teacher —</option><option value="t1_12hk">MISS MARIA  · busy in 7th</option><option value="t2_a9jp">MISS NAZIA  · busy in 4th B</option><option value="t3_ox8a">MISS NURGUS  · busy in ECE</option><option value="t4_907c">MISS SHABANA  · free</option><option value="t5_80kf">MISS SHAMIM  · busy in 2nd</option><option value="t6_xpxo">MISS SHAZIA  · busy in 3rd A</option><option value="t7_is1o">SIR ADREES  · busy in 1st</option><option value="t8_vn0k">SIR ARSHAD  · free</option><option value="t9_wu25">SIR AZEEM  · free</option><option value="t10_kk0z">SIR FAROOQ  · busy in Nur</option><option value="t11_kzzv">SIR KHADIM  · busy in 8th</option><option value="t12_121g">SIR MANZOOR  · busy in 4th A</option><option value="t13_loqf">SIR RIZWAN  · busy in 6th</option><option value="t14_x7lo">SIR SALEH  · free</option><option value="t15_5eqp">SIR SALMAN  · free</option><option value="t16_rux1">SIR SHAHID  · busy in 3rd B</option><option value="t17_iatu" selected="">SIR WAJAHAT  · free</option><option value="t18_n0py">SIR YAHYA  · free</option></select></label><div id="edWarn"><div class="banner ok" style="margin:0">SIR WAJAHAT is free in P3.</div></div><div class="pill"><label><input type="checkbox" id="edL" checked=""> Lock this period so Auto-build keeps it</label></div></div><div class="foot"><button class="btn" id="edDel">Clear period</button><span class="spacer"></span><button class="btn" onclick="closeDlg()">Cancel</button><button class="btn pri" id="edOk">Save period</button></div></div></div>
-<div class="toast" id="toast">Data file saved</div>
+<div class="drawer-scrim" id="drawerScrim"></div>
+<nav class="tabbar" id="tabBar" aria-label="Main"></nav>
+<div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printRoot"></div>
 <script>
 "use strict";
@@ -2124,9 +2122,9 @@ async function getVerifiedPdf(mode){
   if(existing&&existing.url) URL.revokeObjectURL(existing.url);
   var pending={html:html,promise:null};
   pending.promise=(async function(){
-    if(!window.CloudPortal||!window.CloudPortal.getIdToken) throw new Error('Please sign in before generating a PDF.');
+    if(!window.CloudPortal||!window.CloudPortal.getIdToken) throw new Error('Please sign in as an administrator to make A4 PDF files.');
     var token=await window.CloudPortal.getIdToken();
-    var response=await fetch('/api/pdf',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+    var response=await (window.portalPdfFetch||fetch)((window.PDF_API_BASE||'')+'/api/pdf',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({mode:mode,html:html})});
     if(!response.ok){
       var problem=await response.json().catch(function(){return {};});
@@ -2430,7 +2428,7 @@ if($('fileIn')) $('fileIn').onchange=function(e){
       ensureCatalogSync(S);
       ensureTeacherOrder(S);
       ensureClassOrder(S);
-      applyTheme(S.meta.theme||'classic');
+      applyTheme(savedTheme()||'light');
       DIRTY=false; render(); toast('Data file opened');
     }catch(err){
       openDlg('That file could not be opened',
@@ -2448,17 +2446,14 @@ window.addEventListener('beforeunload', function(e){
 });
 
 /* ============================ theme ============================ */
-var THEMES=['light','classic','dark'];
+/* Light or dark is a preference of this device. It is never written into the timetable. */
+var THEMES=['light','dark'];
+function savedTheme(){ try{ return localStorage.getItem('timetable-theme'); }catch(e){ return null; } }
 function applyTheme(t){
-  if(THEMES.indexOf(t)<0) t='classic';
+  if(THEMES.indexOf(t)<0) t='light';
   document.documentElement.setAttribute('data-theme',t);
-  S.meta.theme=t;
-  [].forEach.call(document.querySelectorAll('#themePick button'), function(b){
-    b.classList.toggle('on', b.dataset.th===t); });
+  try{ localStorage.setItem('timetable-theme',t); }catch(e){}
 }
-[].forEach.call(document.querySelectorAll('#themePick button'), function(b){
-  b.onclick=function(){ applyTheme(b.dataset.th); DIRTY=true; toast(b.textContent+' theme'); };
-});
 
 /* ============================ share a working copy ============================ */
 var SELF_HTML='';
@@ -2572,14 +2567,14 @@ function render(){
   ensureClassOrder(S);
   node.textContent='null';
   SELF_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  applyTheme(S.meta.theme||'classic');
-  drawNav();
-  render();
+  applyTheme(savedTheme()||'light');
+  if(!document.body.hasAttribute('data-shell')){ drawNav(); render(); }
 })();
 </script>
 
 <script src="/cover-credits.js"></script>
 <script src="/screen-layout.js"></script>
+<script src="/portal-views.js"></script>
 <script type="module" src="/src/firebase-portal.js"></script>
 
 

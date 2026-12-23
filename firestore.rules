@@ -1,26 +1,90 @@
 rules_version = '2';
 
+// GES 53/2-L Timetable Office
+//
+// Who may do what
+//   Everybody, without signing in
+//       reads portal/config and the timetables it lists as published (in use, or upcoming).
+//   Administrators — the school account and the admin logins listed in portal/access
+//       read and change the school's timetables and their change history, and publish them.
+//   The school account
+//       also adds and removes admin logins and may delete a timetable that is not published.
+//
+// Never readable without signing in: timetables that are not published, the change history of any
+// timetable (it holds the names of who changed what) and portal/access.
+//
+// Check a change to this file before it goes live:  node scripts/rules-qa.mjs
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function ownsLibrary(userId) {
-      return request.auth != null && request.auth.uid == userId;
+
+    // The account that owns the school's timetables. This is its Firebase user id: an identifier, not a secret.
+    function schoolUid() { return 'vDFL4SlH2PO90ZY3Es8nD9yEBgi1'; }
+
+    function signedIn() { return request.auth != null; }
+    function isSchoolAccount() { return signedIn() && request.auth.uid == schoolUid(); }
+    function accessDoc() { return /databases/$(database)/documents/portal/access; }
+    function configDoc() { return /databases/$(database)/documents/portal/config; }
+    function isAdmin() {
+      return isSchoolAccount()
+        || (signedIn() && exists(accessDoc()) && request.auth.uid in get(accessDoc()).data.adminUids);
+    }
+    function isPublished(timetableId) {
+      return exists(configDoc()) && timetableId in get(configDoc()).data.publicIds;
+    }
+    function isSchoolLibrary(userId) { return userId == schoolUid(); }
+
+    // Which timetables everybody sees, and from which date. Holds no names of people.
+    match /portal/config {
+      function validConfig() {
+        return request.resource.data.libraryUid == schoolUid()
+          && request.resource.data.publicIds is list
+          && request.resource.data.cards is map;
+      }
+      allow read: if true;
+      allow create: if isSchoolAccount() && validConfig();
+      allow update: if isAdmin() && validConfig();
+      allow delete: if false;
+    }
+
+    // The admin logins.
+    match /portal/access {
+      allow read: if isAdmin();
+      allow create, update: if isSchoolAccount() && request.resource.data.adminUids is list;
+      allow delete: if false;
     }
 
     match /users/{userId}/timetables/{timetableId} {
-      allow read, delete: if ownsLibrary(userId);
-      allow create: if ownsLibrary(userId)
+      allow get: if isSchoolLibrary(userId) && (isPublished(timetableId) || isAdmin());
+      allow list: if isSchoolLibrary(userId) && isAdmin();
+      allow create: if isSchoolLibrary(userId) && isAdmin()
                     && request.resource.data.ownerUid == userId;
-      allow update: if ownsLibrary(userId)
+      allow update: if isSchoolLibrary(userId) && isAdmin()
                     && resource.data.ownerUid == userId
                     && request.resource.data.ownerUid == userId;
+      // Stop showing a timetable to everyone before it can be deleted.
+      allow delete: if isSchoolLibrary(userId) && isSchoolAccount() && !isPublished(timetableId);
 
+      // Change history. An entry is written once. Afterwards only two things may change:
+      //   its name (a "named version"), and
+      //   an automatic entry that is still open: edits made within minutes of each other are
+      //   gathered into one entry instead of one entry per keystroke.
       match /versions/{versionId} {
-        allow read: if ownsLibrary(userId);
-        allow create: if ownsLibrary(userId)
+        function changedKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
+        function onlyNamed() { return changedKeys().hasOnly(['label', 'labelledAt', 'labelledBy']); }
+        function extendsOpenEntry() {
+          return resource.data.get('kind', '') == 'auto'
+            && resource.data.createdAt is timestamp
+            && request.time < resource.data.createdAt + duration.value(2, 'h')
+            && changedKeys().hasOnly(['state', 'summary', 'changes', 'more', 'throughVersion', 'saves', 'updatedAt']);
+        }
+        allow read: if isSchoolLibrary(userId) && isAdmin();
+        allow create: if isSchoolLibrary(userId) && isAdmin()
                       && request.resource.data.ownerUid == userId;
-        allow delete: if ownsLibrary(userId)
-                      && resource.data.ownerUid == userId;
-        allow update: if false;
+        allow update: if isSchoolLibrary(userId) && isAdmin()
+                      && request.resource.data.ownerUid == resource.data.ownerUid
+                      && (onlyNamed() || extendsOpenEntry());
+        allow delete: if isSchoolLibrary(userId) && isSchoolAccount();
       }
     }
 
