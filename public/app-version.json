@@ -1,0 +1,14 @@
+{
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apk": "/downloads/ges-timetable-1.3.apk",
+  "size": 5198653,
+  "releasedOn": "2026-12-23",
+  "notes": [
+    "New modern design, the same as the portal",
+    "The timetable opens without signing in",
+    "Admin sign-in with a simple username and password — no Google account needed",
+    "Each timetable in its own card, with a full list of changes",
+    "The app now updates itself"
+  ]
+}
