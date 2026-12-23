@@ -26,11 +26,12 @@ The hosted app starts from `index.html`. Its working timetable data is stored in
 |---|---|---|---|---|
 | Everyone (no sign-in) | yes | – | – | – |
 | Admin login (username + password) | yes | yes | yes | – |
-| School account (Google) | yes | yes | yes | yes |
+| Main admin (username + password) | yes | yes | yes | yes |
 
 - **Each timetable has its own card.** One is *In use*; a new one is made in its own card, stays hidden while it is prepared, and is put in use from today or from a chosen date (it then shows as *Upcoming*). The previous one moves to *Earlier timetables* and stays complete.
 - **Saving is automatic.** *Changes* lists every change in plain words (which lesson, teacher, timing, leave or cover), when and by whom. Any earlier state can be viewed, restored or given a name.
-- The school account creates the admin logins inside the portal (*Admin access*). Their names are stored only in the change history, which administrators alone can read.
+- Sign-in is a username and a password; no Google account is involved. The main admin creates the other admin logins inside the portal (*Admin access*). Their names are stored only in the change history, which administrators alone can read.
+- The main admin login itself is made on the school's PC with `node ../set-main-admin.mjs` (it opens a small form; run it again to set a new password if it is forgotten).
 
 ## Run locally
 
@@ -43,7 +44,7 @@ Without Firebase settings the portal opens on a **practice copy** kept in the br
 ## Connect Firebase
 
 1. In the [Firebase console](https://console.firebase.google.com/), select the Firebase project and add a Web app.
-2. In **Build → Authentication → Sign-in method**, enable **Google** (the school account) and **Email/Password** (the admin logins).
+2. In **Build → Authentication → Sign-in method**, enable **Email/Password** (the admin logins).
 3. In **Build → Firestore Database**, create or select the default database.
 4. Copy `.env.example` to `.env.local` and replace each value with the matching Firebase web-app configuration value. Keep `VITE_FIREBASE_DATABASE_ID=(default)`.
 5. Put the school account's Firebase user id in `schoolUid()` at the top of `firestore.rules`, check the rules and deploy them:
@@ -54,9 +55,9 @@ Without Firebase settings the portal opens on a **practice copy** kept in the br
    npx firebase-tools deploy --only firestore:rules
    ```
 
-6. Open the portal and sign in once with the school account: it records which timetable is in use (`portal/config`), and from then on everyone can read it.
+6. Create the main admin login with `node ../set-main-admin.mjs`, sign in with it and publish a timetable (*Timetables → Put in use*): from then on everyone can read it.
 
-What the rules allow: `portal/config` and the timetables it lists as published are readable by everyone; everything else — unpublished timetables, the whole change history, `portal/access` — needs an administrator. Only the school account edits `portal/access` or deletes a timetable, and every other path is denied. `scripts/rules-qa.mjs` checks these cases against the rules file on this PC without deploying anything.
+What the rules allow: `portal/config` and the timetables it lists as published are readable by everyone; everything else — unpublished timetables, the whole change history, `portal/access` — needs an administrator. Only the main admin edits `portal/access` or deletes a timetable, and every other path is denied. `scripts/rules-qa.mjs` checks these cases against the rules file on this PC without deploying anything.
 
 ## Publish through GitHub and Vercel
 
@@ -64,7 +65,7 @@ What the rules allow: `portal/config` and the timetables it lists as published a
 2. In [Vercel](https://vercel.com/new), import the GitHub repository. Vercel detects the Vite project automatically.
 3. In the Vercel project’s **Settings → Environment Variables**, add all seven `VITE_FIREBASE_*` values shown in `.env.example` for Production, Preview and Development as needed.
 4. Deploy. Future pushes to the connected GitHub branch will deploy automatically.
-5. Back in Firebase Authentication, add the final Vercel domain (for example `your-project.vercel.app`) under **Settings → Authorized domains** so Google sign-in is allowed there.
+5. Username-and-password sign-in needs no further setting in Firebase Authentication for the new address.
 
 ## Timetable workflow
 
@@ -72,7 +73,7 @@ What the rules allow: `portal/config` and the timetables it lists as published a
 - **Put in use…** publishes a card from today or from a date; **Stop showing** hides it again. Nothing is deleted by either.
 - **Continue** opens a card for editing; edits save by themselves a few seconds later. Edits made within minutes of each other share one entry in *Changes*.
 - **Save a named version** marks an important state. **View** shows an earlier state without touching the current one; **Restore** brings it back and keeps the replaced state in the list.
-- **Duplicate**, **Rename** and (school account only, unpublished cards only) **Delete for good** are in each card's menu.
+- **Duplicate**, **Rename** and (main admin only, unpublished cards only) **Delete for good** are in each card's menu.
 - **New timetable from same school setup** keeps teachers, classes, subjects and timings, while clearing lessons, leave and cover.
 - **Teacher priority** is stored in the timetable itself. Existing timetables are grouped with EST teachers first and PST teachers second; drag roster rows to create a custom order. Teacher screens, dropdowns, CSV exports and printable teacher sheets use the same saved order.
 - **Fixed Auto-build periods** let each lesson-plan row pin one occurrence to P1-P8. Fixed slots are hard constraints, save with Firebase versions and remain fixed in every generated and printed timetable.

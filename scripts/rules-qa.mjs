@@ -19,14 +19,14 @@ const SCHOOL = rules.match(/function schoolUid\(\) \{ return '([^']+)'; \}/)[1];
 const docs = "/databases/(default)/documents";
 const CONFIG = `${docs}/portal/config`, ACCESS = `${docs}/portal/access`;
 const lib = (uid = SCHOOL) => `${docs}/users/${uid}/timetables`;
-const anon = null, stranger = { uid: "stranger" }, admin = { uid: "admin-1" }, school = { uid: SCHOOL };
+const anon = null, stranger = { uid: "stranger" }, admin = { uid: "admin-1" }, main = { uid: "main-1" }, school = { uid: SCHOOL };
 
 /* What the rules find when they look up the two portal documents. */
 const mocks = [
   { function: "exists", args: [{ exactValue: CONFIG }], result: { value: true } },
   { function: "get", args: [{ exactValue: CONFIG }], result: { value: { data: { libraryUid: SCHOOL, publicIds: ["inuse", "upcoming"], cards: {} } } } },
   { function: "exists", args: [{ exactValue: ACCESS }], result: { value: true } },
-  { function: "get", args: [{ exactValue: ACCESS }], result: { value: { data: { adminUids: ["admin-1"] } } } },
+  { function: "get", args: [{ exactValue: ACCESS }], result: { value: { data: { adminUids: ["admin-1", "main-1"], ownerUids: ["main-1"] } } } },
 ];
 const record = { ownerUid: SCHOOL, name: "T", state: {} };
 const goodConfig = { libraryUid: SCHOOL, publicIds: ["inuse"], cards: {} };
@@ -97,7 +97,25 @@ allow(admin, "get", ACCESS, { now: { adminUids: ["admin-1"] }, label: "admin rea
 deny(admin, "update", ACCESS, { now: { adminUids: ["admin-1"] }, next: { adminUids: ["admin-1", "x"] }, label: "admin cannot add admins" });
 deny(admin, "delete", CONFIG, { now: goodConfig, label: "nobody deletes the publishing record" });
 
-/* ---- the school account */
+/* ---- the main admin: an admin login that is also listed as an owner */
+const people = { adminUids: ["admin-1", "main-1"], ownerUids: ["main-1"] };
+allow(main, "get", ACCESS, { now: people, label: "main admin reads the admin list" });
+allow(main, "update", ACCESS, { now: people, next: { ...people, adminUids: ["admin-1", "main-1", "admin-2"] }, label: "main admin adds an admin" });
+allow(main, "update", ACCESS, { now: people, next: { ...people, adminUids: ["main-1"] }, label: "main admin removes an admin" });
+deny(main, "update", ACCESS, { now: people, next: { adminUids: "main-1", ownerUids: ["main-1"] }, label: "a broken admin list is refused" });
+deny(main, "update", ACCESS, { now: people, next: { adminUids: ["main-1"], ownerUids: "main-1" }, label: "a broken main-admin list is refused" });
+allow(main, "update", `${lib()}/inuse`, { now: record, next: { ...record, name: "New" }, label: "main admin changes a timetable" });
+allow(main, "list", `${lib()}/inuse/versions/any`, { label: "main admin reads the change history" });
+allow(main, "update", CONFIG, { now: goodConfig, next: { ...goodConfig, publicIds: ["inuse", "new"] }, label: "main admin publishes a timetable" });
+allow(main, "delete", `${lib()}/draft`, { now: record, label: "main admin deletes an unpublished timetable" });
+deny(main, "delete", `${lib()}/inuse`, { now: record, label: "main admin cannot delete a published timetable" });
+allow(main, "delete", `${lib()}/draft/versions/v1`, { now: version, label: "main admin removes the history of a deleted timetable" });
+deny(main, "delete", ACCESS, { now: people, label: "main admin cannot delete the admin list" });
+deny(main, "create", `${lib("main-1")}/x`, { next: { ownerUid: "main-1" }, label: "main admin has no library of their own" });
+deny(admin, "update", ACCESS, { now: people, next: { ...people, ownerUids: ["main-1", "admin-1"] }, label: "admin cannot make itself the main admin" });
+deny(stranger, "update", ACCESS, { now: people, next: { ...people, ownerUids: ["stranger"] }, label: "other account cannot make itself the main admin" });
+
+/* ---- the account that owns the library */
 allow(school, "update", ACCESS, { now: { adminUids: [] }, next: { adminUids: ["admin-1"] }, label: "school account adds an admin" });
 allow(school, "create", CONFIG, { next: goodConfig, label: "school account sets the portal up" });
 allow(school, "update", `${lib()}/inuse`, { now: record, next: { ...record, name: "New" }, label: "school account changes a timetable" });

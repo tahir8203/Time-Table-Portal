@@ -5,10 +5,11 @@ rules_version = '2';
 // Who may do what
 //   Everybody, without signing in
 //       reads portal/config and the timetables it lists as published (in use, or upcoming).
-//   Administrators — the school account and the admin logins listed in portal/access
+//   Administrators — the admin logins listed in portal/access (username and password)
 //       read and change the school's timetables and their change history, and publish them.
-//   The school account
+//   The main admin — an admin login that portal/access also lists under ownerUids
 //       also adds and removes admin logins and may delete a timetable that is not published.
+//       (The account that owns the library keeps the same rights.)
 //
 // Never readable without signing in: timetables that are not published, the change history of any
 // timetable (it holds the names of who changed what) and portal/access.
@@ -25,8 +26,12 @@ service cloud.firestore {
     function isSchoolAccount() { return signedIn() && request.auth.uid == schoolUid(); }
     function accessDoc() { return /databases/$(database)/documents/portal/access; }
     function configDoc() { return /databases/$(database)/documents/portal/config; }
-    function isAdmin() {
+    function isOwner() {
       return isSchoolAccount()
+        || (signedIn() && exists(accessDoc()) && request.auth.uid in get(accessDoc()).data.get('ownerUids', []));
+    }
+    function isAdmin() {
+      return isOwner()
         || (signedIn() && exists(accessDoc()) && request.auth.uid in get(accessDoc()).data.adminUids);
     }
     function isPublished(timetableId) {
@@ -42,15 +47,17 @@ service cloud.firestore {
           && request.resource.data.cards is map;
       }
       allow read: if true;
-      allow create: if isSchoolAccount() && validConfig();
+      allow create: if isOwner() && validConfig();
       allow update: if isAdmin() && validConfig();
       allow delete: if false;
     }
 
-    // The admin logins.
+    // The admin logins, and which of them is the main admin.
     match /portal/access {
       allow read: if isAdmin();
-      allow create, update: if isSchoolAccount() && request.resource.data.adminUids is list;
+      allow create, update: if isOwner()
+                            && request.resource.data.adminUids is list
+                            && request.resource.data.get('ownerUids', []) is list;
       allow delete: if false;
     }
 
@@ -63,7 +70,7 @@ service cloud.firestore {
                     && resource.data.ownerUid == userId
                     && request.resource.data.ownerUid == userId;
       // Stop showing a timetable to everyone before it can be deleted.
-      allow delete: if isSchoolLibrary(userId) && isSchoolAccount() && !isPublished(timetableId);
+      allow delete: if isSchoolLibrary(userId) && isOwner() && !isPublished(timetableId);
 
       // Change history. An entry is written once. Afterwards only two things may change:
       //   its name (a "named version"), and
@@ -84,7 +91,7 @@ service cloud.firestore {
         allow update: if isSchoolLibrary(userId) && isAdmin()
                       && request.resource.data.ownerUid == resource.data.ownerUid
                       && (onlyNamed() || extendsOpenEntry());
-        allow delete: if isSchoolLibrary(userId) && isSchoolAccount();
+        allow delete: if isSchoolLibrary(userId) && isOwner();
       }
     }
 
