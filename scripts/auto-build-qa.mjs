@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { openPortal } from "./qa-open.mjs";
 
 const baseUrl = process.env.QA_BASE_URL || "http://127.0.0.1:4173";
 const browserPath = process.env.LOCAL_CHROME_PATH || "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe";
@@ -11,7 +12,7 @@ const browser = await chromium.launch({
 
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await openPortal(page, baseUrl);
   const result = await page.evaluate(() => {
     const timing = {
       assembly: { label: "Assembly", mt: "8:00", fri: "8:00" },
